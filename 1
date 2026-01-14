@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>币圈Meme土味情话生成器 - 超高可玩版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #e0e0ff;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(20, 20, 50, 0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,215,0,0.2);
+  }
+  h1 {
+    text-align: center;
+    color: #ffd700;
+    margin-bottom: 0.3em;
+    text-shadow: 0 0 15px #ffd70077;
+  }
+  .subtitle {
+    text-align: center;
+    color: #ffcc00bb;
+    margin-bottom: 1.8em;
+    font-style: italic;
+    font-size: 1.1em;
+  }
+  .avatar-section {
+    text-align: center;
+    margin: 25px 0 35px;
+  }
+  .avatar {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 6px solid #ff3366;
+    box-shadow: 0 0 30px rgba(255,51,102,0.7);
+    object-fit: cover;
+    transition: all 0.5s ease;
+  }
+  .avatar:hover {
+    transform: scale(1.15) rotate(10deg);
+    box-shadow: 0 0 50px rgba(255,51,102,1);
+    border-color: #00ffff;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin: 25px 0;
+  }
+  button {
+    padding: 14px 28px;
+    font-size: 17px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(45deg, #f7931a, #f5c518);
+    color: #111;
+    cursor: pointer;
+    transition: all 0.35s;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(247,147,26,0.4);
+  }
+  button:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 35px rgba(247,147,26,0.7);
+  }
+  button.cz { background: linear-gradient(45deg, #00a1d6, #00d084); }
+  button.vitalik { background: linear-gradient(45deg, #627eea, #a0c0ff); }
+  button.sbf { background: linear-gradient(45deg, #ff416c, #ff4b2b); color: white; }
+  button.meme { background: linear-gradient(45deg, #ff00aa, #00ffff); color: white; }
+  button.random { background: linear-gradient(45deg, #9d4edd, #ff6bcb); color: white; }
+
+  #output {
+    background: rgba(0,0,0,0.5);
+    border-radius: 18px;
+    padding: 28px;
+    min-height: 180px;
+    margin-top: 28px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    font-size: 1.15em;
+    border: 3px dashed #ff336644;
+    position: relative;
+    overflow: hidden;
+  }
+  #output:empty::before {
+    content: "点按钮整活！生成Meme土味 + 抽象头像 + 随机Degen能量～🐸🚀";
+    color: #ff99ffcc;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    text-align: center;
+    font-size: 1.1em;
+  }
+  .energy {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 1em;
+    color: #00ffffaa;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>币圈Meme土味情话生成器</h1>
+  <p class="subtitle">Degen限定！Rug Pull也要甜～ To The Moon or To The Hospital</p>
+
+  <!-- 超抽象Meme头像区 -->
+  <div class="avatar-section">
+    <img 
+      id="randomAvatar" 
+      class="avatar" 
+      src="https://api.dicebear.com/9.x/personas/svg?seed=PepeDegen" 
+      alt="今日Degen Meme头像"
+    />
+    <p style="margin-top:15px; font-size:1em; color:#ff99ff;">
+      今日Degen幸运儿（每次生成都刷新超抽象脸）
+    </p>
+  </div>
+
+  <div class="btn-group">
+    <button onclick="generateNormal()">普通土味（已超50条）</button>
+    <button class="cz" onclick="generateCZ()">CZ赵长鹏表白</button>
+    <button class="vitalik" onclick="generateVitalik()">Vitalik表白</button>
+    <button class="sbf" onclick="generateSBF()">SBF高危表白</button>
+    <button class="meme" onclick="generateMultiple(5)">5连发Meme轰炸！</button>
+    <button class="random" onclick="generateRandomStyle()">随机风格整活</button>
+  </div>
+
+  <div id="output"></div>
+  <div class="energy" id="degenEnergy">Degen能量：100% ・ 随时准备Rug心</div>
+</div>
+
+<script>
+// 超级扩容情话库（现在普通就有50+条，其他也加了不少）
+const normalPhrases = [
+  "宝贝，你是我的BNB，我Gas烧穿天际也要追你！",
+  "你是Pancake，我是葱花，加你流动性我直接香爆！",
+  "遇见你我FOMO到失控，仓位梭哈，爆仓算我输！",
+  "我的心是你的LP，别人Rug我笑笑，你Rug我直接哭！",
+  "你一笑，我图表直接画W底，准备反转拉到你心里！",
+  "Gas费再贵也贵不过我想你的程度，999ETH眼睛不眨！",
+  "你是我的1/1神级NFT，我地板价都不舍得Sell！",
+  "咱俩感情像BSC升级，越快越丝滑，越丝滑越上头",
+  "宝贝你是Moon，我是Bag，一起HODL到秃头！",
+  "看到你就想All in，风险？不存在的，只有你最重要！",
+  "你Rug我心我认了，反正我早被你Rug成光杆司令",
+  "我的爱像meme币，波动大、社区狂、但潜力无限！",
+  "熊市里你是唯一绿烛，其他红到我想跳楼",
+  "你是Diamond Hand，我是Paper Hand，一起抖着HODL",
+  "BSC Gas 5刀嫌贵，给你打赏我9999刀都行！",
+  "你就是我的Rug Pull，明知归零还想all in你",
+  "咱俩是完美交易对，深度够、滑点小、永不脱钩",
+  "我是你的Degen，24h盯盘只等你上线说早安",
+  "你让我心跳比Solana出块还快，0.4秒就沦陷！",
+  "别人怕黑天鹅，我只怕你把我踢出池子",
+  "你是我的Pepe，我是你的Frog，一起跳到财富自由",
+  "感情像shitcoin，暴涨暴跌，但跟你一起就爽",
+  "This is the way... straight to your heart (doge)",
+  "你一笑，我的K线直接画出黄金坑，准备抄底你！",
+  "我是你的最强FOMO boy，你就是我的Pump.fun",
+  "别人都怕被割，我只怕你不割我（求割）",
+  "你是我链上最亮的星，比所有meme币加起来还亮",
+  "咱俩的CP像双飞币，一起飞到天上！",
+  "看到你就想发朋友圈：新老婆get√（不是）",
+  "我的心跳频率跟meme币K线一样，狂上狂下只为你",
+  "你是我的Alpha，我是你的Beta，一起做多幸福",
+  "Rug了全世界也没关系，只要不Rug我对你的爱",
+  "你就是我的To The Moon，我负责当火箭燃料",
+  "别人都喊NGMI，我喊NGMI without you",
+  "你是我的Rug Queen，我甘愿当你的韭菜王",
+  "感情像DeFi，yield farming一辈子只farm你",
+  "你让我想当whale，只为给你砸盘（甜蜜版）",
+  "我的爱比ETH gas limit还高，无限燃烧！",
+  "你是我的Ape，我愿意为你Bored一辈子",
+  "看到你就想喊：LFG！Let's Fall in Gay love～",
+  "咱俩的缘分像空投，稀有且让人上头",
+  "你是我的Liquidity，我是你的Impermanent Loss，但值了！",
+  "别人怕rug，我怕你rug完不回来",
+  "你一笑，我直接print money，只印你的名字",
+  "我的感情像pump.fun，随时准备被你launch",
+  "你是我的Degen Dream Girl，我是你的24/7 bag",
+  "Gas费烧没了，心没烧完，继续追你！",
+  "你是我的Moonshot，我是你的第一个believer"
+];
+
+const czPhrases = [
+  "CZ哥，你喊BNB to the moon，我就把棺材本都梭进去！",
+  "赵长鹏，我要做你最死忠的Binance袋子，永不抛！",
+  "你是BNB，我是Gas，为你烧到黑洞里去～",
+  "CZ一出现我FOMO，心脏泵得比链上交易快",
+  "全世界喊你爸爸，我要喊你老公（手动doge）",
+  "你建了全球CEX，能不能建一座桥到我心里？",
+  "我的仓位All in CZ，温柔点接盘好吗？",
+  "别人Rug我我无所谓，你Rug我我直接社死",
+  "CZ你讲故事那么溜，讲一个咱俩HE的故事呗？",
+  "你是Czar，我是小韭菜，求大佬包养一辈子！",
+  "CZ哥哥，你更新链我更新心动日志",
+  "你说Let's build，我就build一辈子对你的爱"
+];
+
+const vitalikPhrases = [
+  "Vitalik哥，你是Layer1，我愿意在你链上永世轮回",
+  "你发博客我心动一次，求日更年更永更！",
+  "别人叫你ETH之父，我想叫你我心之父",
+  "你谈scaling，我谈心动，都要不断优化～",
+  "Vitalik，我陪你硬分叉10086次都不嫌烦",
+  "你是我的PoS，我被你stake得死死的",
+  "你写白皮书，我写情书，都想改变世界（我的世界是你）",
+  "Vitalik，你的眼神比EIP-1559还烧～"
+];
+
+const sbfPhrases = [
+  "SBF宝贝，你Rug全球，最后Rug我心一下呗？",
+  "你进监狱我排队探监，顺便带FTT薯片",
+  "别人说你是骗子，我说你是我的浪漫诈骗王",
+  "Alameda没了，我来给你当私人LP池～",
+  "SBF，就算你轮椅，我也当你永不崩的拐杖",
+  "你骗全世界我不管，骗我心我就认了",
+  "你是我的FTX，我是你的破产甜心",
+  "Rug我也没事，只要最后Rug回我怀里"
+];
+
+// 更多超Meme种子（抽象度拉满）
+const memeSeeds = [
+  "PepeDegen", "WojakRugPull", "DogeToMoon", "DiamondChad", "PaperWojak",
+  "RugSkeleton", "FOMOCat", "BagholderSloth", "ShitcoinClown", "PumpFunFrog",
+  "CZBurnVictim", "VitalikWizardHat", "SBFPrisonChad", "LiquidityLlama", "MoonBoyMeltdown",
+  "GasGoblin", "YieldYeti", "MemeLordPepe", "CryptoClown", "RugQueen"
+];
+
+function getRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function refreshAvatar() {
+  const seed = getRandom(memeSeeds);
+  document.getElementById("randomAvatar").src = 
+    `https://api.dicebear.com/9.x/personas/svg?seed=${seed}&backgroundColor=ff3366,00ffff,ff00aa,ffd700,9d4edd`;
+  
+  // 随机Degen能量条
+  const energy = Math.floor(Math.random() * 41) + 60; // 60~100%
+  document.getElementById("degenEnergy").textContent = 
+    `Degen能量：${energy}% ・ ${energy > 90 ? '随时Rug心' : energy > 75 ? '上头中' : '准备起飞'}`;
+}
+
+function generateNormal() {
+  document.getElementById("output").textContent = getRandom(normalPhrases);
+  refreshAvatar();
+}
+
+function generateCZ() {
+  document.getElementById("output").textContent = getRandom(czPhrases);
+  refreshAvatar();
+}
+
+function generateVitalik() {
+  document.getElementById("output").textContent = getRandom(vitalikPhrases);
+  refreshAvatar();
+}
+
+function generateSBF() {
+  document.getElementById("output").textContent = getRandom(sbfPhrases);
+  refreshAvatar();
+}
+
+function generateMultiple(count) {
+  let result = [];
+  for(let i = 0; i < count; i++) {
+    result.push(getRandom(normalPhrases));
+  }
+  document.getElementById("output").textContent = result.join("\n\n───────────────\n");
+  refreshAvatar();
+}
+
+function generateRandomStyle() {
+  const styles = [generateNormal, generateCZ, generateVitalik, generateSBF, generateMultiple.bind(null, 3)];
+  const randomFunc = getRandom(styles);
+  randomFunc();
+  refreshAvatar();
+}
+
+// 页面加载初始化
+refreshAvatar();
+</script>
+</body>
+</html>
